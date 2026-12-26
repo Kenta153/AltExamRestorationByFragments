@@ -115,32 +115,37 @@ def run_benchmark(image, output, time_limit, tile_size, max_count, max_exact_cou
 
 
 def plot_results(records, shape, output, time_limit):
-    """Строит графики медианного времени по размерам наборов.
-    records: список результатов измерений.
-    shape: тип фрагментов.
-    output: путь к папке исследования.
-    time_limit: ограничение времени точного поиска в секундах.
-    """
+    """Строит общий график времени обоих алгоритмов."""
     folder = f"{output}/runtime_charts"
     os.makedirs(folder, exist_ok=True)
+    series = []
+
     for algorithm, status in [("greedy", "HEURISTIC"), ("branch_and_bound", "OPTIMAL")]:
         times = {}
         stopped = set()
         for record in records:
-            if record["algorithm"] == algorithm and record["status"] == "TIME_LIMIT":
-                stopped.add(record["fragments"])
-            if record["algorithm"] == algorithm and record["status"] == status:
-                count = record["fragments"]
+            if record["algorithm"] != algorithm:
+                continue
+            count = record["fragments"]
+            if record["status"] == "TIME_LIMIT":
+                stopped.add(count)
+            elif record["status"] == status:
                 if count not in times:
                     times[count] = []
                 times[count].append(record["elapsed_seconds"])
 
-        series = []
         for count in sorted(times):
-            series.append({"fragments": count, "elapsed_seconds": median(times[count]), "status": status})
+            series.append({
+                "algorithm": algorithm, "fragments": count,
+                "elapsed_seconds": median(times[count]), "status": status
+            })
         for count in sorted(stopped):
-            series.append({"fragments": count, "elapsed_seconds": time_limit, "status": "TIME_LIMIT"})
-        plot_runtime(series, algorithm, shape, time_limit, folder)
+            series.append({
+                "algorithm": algorithm, "fragments": count,
+                "elapsed_seconds": time_limit, "status": "TIME_LIMIT"
+            })
+
+    plot_runtime(series, shape, time_limit, folder)
 
 
 def main():
