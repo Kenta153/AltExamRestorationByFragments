@@ -296,8 +296,8 @@ class WeightedGraph:
         cell_height: высота ячейки в пикселях или None.
         Return: Объект WeightedGraph с построенным графом.
         """
-        if rows < 1 or cols < 1:
-            raise ValueError("Размеры сетки должны быть положительными.")
+        if type(rows) != int or type(cols) != int or rows < 1 or cols < 1:
+            raise ValueError("Размеры сетки должны быть положительными целыми числами.")
         if not os.path.isdir(folder):
             raise ValueError(f"Папка не найдена: {folder}")
 
@@ -467,9 +467,10 @@ def build_graph(fragments, rows, cols, graph_path, cell_width=None, cell_height=
     print("Фрагментов:", graph.n)
     print("Размер сетки:", graph.rows, "x", graph.cols)
     print("Размер ячейки:", graph.width, "x", graph.height)
-    print("Ориентированных вершин:", len(graph.states))
+    print("Количество вершин графа:", len(graph.states))
     print("Время построения графа:", f"{elapsed:.6f} с")
     print("Граф сохранен:", graph_path)
+
     return graph
 
 
